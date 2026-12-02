@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_macro_trans",
+  "source_file": "LB处理_JIAYI_SQL.sas",
+  "source_blob_sha": "52e93fa18a5c827037f004fac07450903bab5274",
+  "source_commit": "9208137e8f2938420435d26ac49ca540f5a8eec0",
+  "notes": "%TRANS macro (character to numeric) and its three calls run unchanged against a mock text-typed LB_CLEAN; PROC PRINT appended."
+}

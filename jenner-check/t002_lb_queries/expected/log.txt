@@ -1,0 +1,430 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          /* mock LB_CLEAN (the cleaned long lab dataset the query section reads) and the QUERY library */
+3          libname query ".";
+NOTE: Library QUERY assigned path=..
+4          data lb_clean;
+5            length siteid 8 subjectid $8 visit 8 lbcat lbtest $30 lborres lbornrlo lbornrhi 8 lbnrind lbclsig 8;
+6            input siteid subjectid $ visit lbcat $ lbtest $ lborres lbornrlo lbornrhi lbnrind lbclsig;
+7            datalines;
+17         ;
+18         run;
+NOTE: DATA WORK.LB_CLEAN
+
+NOTE: Processing inline DATALINES (9 lines)
+
+NOTE: The data set WORK.LB_CLEAN has 9 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+19
+20         *****质疑1*****;
+21
+22         DATA LB1;
+23         SET LB_CLEAN;
+24         QUERY=.;
+25         RUN;
+NOTE: DATA WORK.LB1
+
+
+NOTE: There were 9 observations read from the data set WORK.LB_CLEAN.
+NOTE: The data set WORK.LB1 has 9 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+26
+27         PROC SQL;
+28             CREATE TABLE QUERY1_1 AS
+29             SELECT SITEID,SUBJECTID,VISIT,LBCAT,LBTEST,LBORNRLO,LBORNRHI,LBORRES,LBNRIND,
+30         	CAT("检测值（",LBORRES,"不在正常值范围（",LBORNRLO,"-",LBORNRHI,"）内，但“是否异常”为“正常”，请核实。") as QUERY
+31             FROM LB1
+32             WHERE (LBORRES-LBORNRLO<0 OR LBORRES-LBORNRHI>0) AND LBNRIND=0;
+33         QUIT;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.QUERY1_1 created, with 1 rows and 10 columns.
+NOTE: PROC SQL statement used.
+34
+35         PROC SQL;
+36             CREATE TABLE QUERY1_2 AS
+37             SELECT SITEID,SUBJECTID,VISIT,LBCAT,LBTEST,LBORNRLO,LBORNRHI,LBORRES,LBNRIND,
+38         	CAT("检测值（",LBORRES,"在正常值范围（",LBORNRLO,"-",LBORNRHI,"）内，但“是否异常”为“异常”，请核实。") as QUERY
+39             FROM LB1
+40             WHERE (LBORRES-LBORNRLO GE 0 AND LBORRES-LBORNRHI LE 0) AND LBNRIND=1;
+41         QUIT;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.QUERY1_2 created, with 2 rows and 10 columns.
+NOTE: PROC SQL statement used.
+42
+43         DATA QUERY.QUERY1;
+44         SET QUERY1_1-QUERY1_2;
+45         KEEP SITEID SUBJECTID VISIT LBCAT LBTEST QUERY;
+46         LABEL LBCAT="CRF表名称" LBTEST="变量标签" QUERY="问题描述";
+47         RUN;
+NOTE: DATA QUERY.QUERY1
+
+
+NOTE: There were 1 observations read from the data set WORK.QUERY1_1.
+NOTE: There were 2 observations read from the data set WORK.QUERY1_2.
+NOTE: The data set QUERY.QUERY1 has 3 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+48
+49         PROC DATASETS LIB=WORK;
+50         DELETE QUERY1_1-QUERY1_2 LB1;
+51         QUIT;
+NOTE: PROC DATASETS library=WORK
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_7fdfd0c9cba349fc87ec372891539db2/work/8e2bb99b-cc68-451e-9ca7-4514c1cec03b
+
+       #    Name                             Member Type
+       ----------------------------------------------------
+       1    LB1                              DATA
+       2    LB_CLEAN                         DATA
+       3    QUERY1_1                         DATA
+       4    QUERY1_2                         DATA
+
+NOTE: Deleting WORK.QUERY1_1 (memtype=DATA).
+NOTE: Deleting WORK.QUERY1_2 (memtype=DATA).
+NOTE: Deleting WORK.LB1 (memtype=DATA).
+52
+53         *****质疑1*****;
+54
+55         *****质疑2*****;
+56
+57         DATA LB1;
+58         SET LB_CLEAN;
+59         QUERY=.;
+60         RUN;
+NOTE: DATA WORK.LB1
+
+
+NOTE: There were 9 observations read from the data set WORK.LB_CLEAN.
+NOTE: The data set WORK.LB1 has 9 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+61
+62         PROC SQL;
+63             CREATE TABLE QUERY2_1 AS
+64             SELECT A.SITEID,A.SUBJECTID,A.VISIT,B.VISIT,A.LBCAT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+65         	CAT("访视1检测值",A.LBORRES,"临床意义为“是”，但访视6结果",B.LBORRES,"异常加重，“临床意义”为“否”") as QUERY
+66             FROM LB1 AS A,LB1 AS B
+67             WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=1 AND B.VISIT=6 AND A.LBTEST=B.LBTEST
+68         	AND (((A.LBORRES-A.LBORNRLO<0) AND (A.LBORRES-B.LBORRES>0)) OR ((A.LBORRES-A.LBORNRHI>0) AND (A.LBORRES-B.LBORRES<0)))
+69         	AND A.LBCLSIG=1 AND B.LBCLSIG=0 ;
+70         QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY2_1.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY2_1.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY2_1.
+WARNING: Variable LBORRES already exists on file WORK.QUERY2_1.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY2_1.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY2_1.
+NOTE: Table WORK.QUERY2_1 created, with 1 rows and 11 columns.
+NOTE: PROC SQL statement used.
+71
+72         PROC SQL;
+73             CREATE TABLE QUERY2_2 AS
+74             SELECT A.SITEID,A.SUBJECTID,A.VISIT,B.VISIT,A.LBCAT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+75         	CAT("访视1检测值",A.LBORRES,"临床意义为“否”，但访视6结果",B.LBORRES,"异常减轻，“临床意义”为“是”") as QUERY
+76             FROM LB1 AS A,LB1 AS B
+77             WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=1 AND B.VISIT=6 AND A.LBTEST=B.LBTEST
+78         	AND (((A.LBORRES-A.LBORNRLO<0) AND (A.LBORRES-B.LBORRES<0)) OR ((A.LBORRES-A.LBORNRHI>0) AND (A.LBORRES-B.LBORRES>0)))
+79         	AND A.LBCLSIG=0 AND B.LBCLSIG=1 ;
+80         QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY2_2.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY2_2.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY2_2.
+WARNING: Variable LBORRES already exists on file WORK.QUERY2_2.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY2_2.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY2_2.
+NOTE: Table WORK.QUERY2_2 created, with 0 rows and 11 columns.
+NOTE: PROC SQL statement used.
+81
+82
+83         PROC SQL;
+84             CREATE TABLE QUERY2_3 AS
+85             SELECT A.SITEID,A.SUBJECTID,A.VISIT,B.VISIT,A.LBCAT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+86         	CAT("访视1检测值",A.LBORRES,"临床意义为“是”，但访视3结果",B.LBORRES,"异常加重，“临床意义”为“否”") as QUERY
+87             FROM LB1 AS A,LB1 AS B
+88             WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=1 AND B.VISIT=3 AND A.LBTEST=B.LBTEST
+89         	AND (((A.LBORRES-A.LBORNRLO<0) AND (A.LBORRES-B.LBORRES>0)) OR ((A.LBORRES-A.LBORNRHI>0) AND (A.LBORRES-B.LBORRES<0)))
+90         	AND A.LBCLSIG=1 AND B.LBCLSIG=0 ;
+91         QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY2_3.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY2_3.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY2_3.
+WARNING: Variable LBORRES already exists on file WORK.QUERY2_3.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY2_3.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY2_3.
+NOTE: Table WORK.QUERY2_3 created, with 0 rows and 11 columns.
+NOTE: PROC SQL statement used.
+92
+93         PROC SQL;
+94             CREATE TABLE QUERY2_4 AS
+95             SELECT A.SITEID,A.SUBJECTID,A.VISIT,B.VISIT,A.LBCAT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+96         	CAT("访视1检测值",A.LBORRES,"临床意义为“否”，但访视3结果",B.LBORRES,"异常减轻，“临床意义”为“是”") as QUERY
+97             FROM LB1 AS A,LB1 AS B
+98             WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=1 AND B.VISIT=3 AND A.LBTEST=B.LBTEST
+99         	AND (((A.LBORRES-A.LBORNRLO<0) AND (A.LBORRES-B.LBORRES<0)) OR ((A.LBORRES-A.LBORNRHI>0) AND (A.LBORRES-B.LBORRES>0)))
+100        	AND A.LBCLSIG=0 AND B.LBCLSIG=1 ;
+101        QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY2_4.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY2_4.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY2_4.
+WARNING: Variable LBORRES already exists on file WORK.QUERY2_4.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY2_4.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY2_4.
+NOTE: Table WORK.QUERY2_4 created, with 0 rows and 11 columns.
+NOTE: PROC SQL statement used.
+102
+103        PROC SQL;
+104            CREATE TABLE QUERY2_5 AS
+105            SELECT A.SITEID,A.SUBJECTID,A.VISIT,B.VISIT,A.LBCAT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+106        	CAT("访视3检测值",A.LBORRES,"临床意义为“是”，但访视6结果",B.LBORRES,"异常加重，“临床意义”为“否”") as QUERY
+107            FROM LB1 AS A,LB1 AS B
+108            WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=3 AND B.VISIT=6 AND A.LBTEST=B.LBTEST
+109        	AND (((A.LBORRES-A.LBORNRLO<0) AND (A.LBORRES-B.LBORRES>0)) OR ((A.LBORRES-A.LBORNRHI>0) AND (A.LBORRES-B.LBORRES<0)))
+110        	AND A.LBCLSIG=1 AND B.LBCLSIG=0 ;
+111        QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY2_5.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY2_5.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY2_5.
+WARNING: Variable LBORRES already exists on file WORK.QUERY2_5.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY2_5.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY2_5.
+NOTE: Table WORK.QUERY2_5 created, with 0 rows and 11 columns.
+NOTE: PROC SQL statement used.
+112
+113        PROC SQL;
+114            CREATE TABLE QUERY2_6 AS
+115            SELECT A.SITEID,A.SUBJECTID,A.VISIT,B.VISIT,A.LBCAT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+116        	CAT("访视3检测值",A.LBORRES,"临床意义为“否”，但访视6结果",B.LBORRES,"异常减轻，“临床意义”为“是”") as QUERY
+117            FROM LB1 AS A,LB1 AS B
+118            WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=3 AND B.VISIT=6 AND A.LBTEST=B.LBTEST
+119        	AND (((A.LBORRES-A.LBORNRLO<0) AND (A.LBORRES-B.LBORRES<0)) OR ((A.LBORRES-A.LBORNRHI>0) AND (A.LBORRES-B.LBORRES>0)))
+120        	AND A.LBCLSIG=0 AND B.LBCLSIG=1 ;
+121        QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY2_6.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY2_6.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY2_6.
+WARNING: Variable LBORRES already exists on file WORK.QUERY2_6.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY2_6.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY2_6.
+NOTE: Table WORK.QUERY2_6 created, with 0 rows and 11 columns.
+NOTE: PROC SQL statement used.
+122
+123        DATA QUERY.QUERY2;
+124        SET QUERY2_1-QUERY2_6;
+125        KEEP SITEID SUBJECTID VISIT LBCAT LBTEST QUERY;
+126        LABEL LBCAT="CRF表名称" LBTEST="变量标签" QUERY="问题描述";
+127        RUN;
+NOTE: DATA QUERY.QUERY2
+
+
+NOTE: There were 1 observations read from the data set WORK.QUERY2_1.
+NOTE: There were 0 observations read from the data set WORK.QUERY2_2.
+NOTE: There were 0 observations read from the data set WORK.QUERY2_3.
+NOTE: There were 0 observations read from the data set WORK.QUERY2_4.
+NOTE: There were 0 observations read from the data set WORK.QUERY2_5.
+NOTE: There were 0 observations read from the data set WORK.QUERY2_6.
+NOTE: The data set QUERY.QUERY2 has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.01 seconds
+  cpu   0.01 seconds
+128
+129        PROC DATASETS LIB=WORK;
+130        DELETE QUERY2_1-QUERY2_6 LB1;
+131        QUIT;
+NOTE: PROC DATASETS library=WORK
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_7fdfd0c9cba349fc87ec372891539db2/work/8e2bb99b-cc68-451e-9ca7-4514c1cec03b
+
+       #    Name                             Member Type
+       ----------------------------------------------------
+       1    LB1                              DATA
+       2    LB_CLEAN                         DATA
+       3    QUERY2_1                         DATA
+       4    QUERY2_2                         DATA
+       5    QUERY2_3                         DATA
+       6    QUERY2_4                         DATA
+       7    QUERY2_5                         DATA
+       8    QUERY2_6                         DATA
+
+NOTE: Deleting WORK.QUERY2_1 (memtype=DATA).
+NOTE: Deleting WORK.QUERY2_2 (memtype=DATA).
+NOTE: Deleting WORK.QUERY2_3 (memtype=DATA).
+NOTE: Deleting WORK.QUERY2_4 (memtype=DATA).
+NOTE: Deleting WORK.QUERY2_5 (memtype=DATA).
+NOTE: Deleting WORK.QUERY2_6 (memtype=DATA).
+NOTE: Deleting WORK.LB1 (memtype=DATA).
+132
+133        *****质疑2*****;
+134
+135        *****质疑4*****;
+136
+137        DATA LB1;
+138        SET LB_CLEAN;
+139        QUERY=.;
+140        RUN;
+NOTE: DATA WORK.LB1
+
+
+NOTE: There were 9 observations read from the data set WORK.LB_CLEAN.
+NOTE: The data set WORK.LB1 has 9 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+141
+142        PROC SQL;
+143            CREATE TABLE QUERY4_1 AS
+144            SELECT A.SITEID,A.SUBJECTID,A.VISIT,A.LBCAT,B.VISIT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+145        	CAT(A.LBTEST,"访视1检测值正常或异常无临床意义，但访视3异常有临床意义，请核实是否需要报AE。") as QUERY
+146            FROM LB1 AS A,LB1 AS B
+147            WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=1 AND B.VISIT=3 AND A.LBTEST=B.LBTEST
+148        	AND (A.LBNRIND=0 OR (A.LBCLSIG=0 AND A.LBNRIND=1)) AND B.LBNRIND=1 AND B.LBCLSIG=1;
+149        QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY4_1.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY4_1.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY4_1.
+WARNING: Variable LBORRES already exists on file WORK.QUERY4_1.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY4_1.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY4_1.
+NOTE: Table WORK.QUERY4_1 created, with 1 rows and 11 columns.
+NOTE: PROC SQL statement used.
+150
+151        PROC SQL;
+152            CREATE TABLE QUERY4_2 AS
+153            SELECT A.SITEID,A.SUBJECTID,A.VISIT,A.LBCAT,B.VISIT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+154        	CAT(A.LBTEST,"访视1检测值正常或异常无临床意义，但访视6异常有临床意义，请核实是否需要报AE。") as QUERY
+155            FROM LB1 AS A,LB1 AS B
+156            WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=1 AND B.VISIT=6 AND A.LBTEST=B.LBTEST
+157        	AND (A.LBNRIND=0 OR (A.LBCLSIG=0 AND A.LBNRIND=1)) AND B.LBNRIND=1 AND B.LBCLSIG=1;
+158        QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY4_2.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY4_2.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY4_2.
+WARNING: Variable LBORRES already exists on file WORK.QUERY4_2.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY4_2.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY4_2.
+NOTE: Table WORK.QUERY4_2 created, with 1 rows and 11 columns.
+NOTE: PROC SQL statement used.
+159
+160        PROC SQL;
+161            CREATE TABLE QUERY4_3 AS
+162            SELECT A.SITEID,A.SUBJECTID,A.VISIT,A.LBCAT,B.VISIT,A.LBTEST,A.LBORNRLO,B.LBORNRLO,A.LBORNRHI,B.LBORNRHI,A.LBORRES,B.LBORRES,A.LBNRIND,B.LBNRIND,A.LBCLSIG,B.LBCLSIG,
+163        	CAT(A.LBTEST,"访视3检测值正常或异常无临床意义，但访视6异常有临床意义，请核实是否需要报AE。") as QUERY
+164            FROM LB1 AS A,LB1 AS B
+165            WHERE A.SUBJECTID=B.SUBJECTID AND A.VISIT=3 AND B.VISIT=6 AND A.LBTEST=B.LBTEST
+166        	AND (A.LBNRIND=0 OR (A.LBCLSIG=0 AND A.LBNRIND=1)) AND B.LBNRIND=1 AND B.LBCLSIG=1;
+167        QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable VISIT already exists on file WORK.QUERY4_3.
+WARNING: Variable LBORNRLO already exists on file WORK.QUERY4_3.
+WARNING: Variable LBORNRHI already exists on file WORK.QUERY4_3.
+WARNING: Variable LBORRES already exists on file WORK.QUERY4_3.
+WARNING: Variable LBNRIND already exists on file WORK.QUERY4_3.
+WARNING: Variable LBCLSIG already exists on file WORK.QUERY4_3.
+NOTE: Table WORK.QUERY4_3 created, with 1 rows and 11 columns.
+NOTE: PROC SQL statement used.
+168
+169        DATA QUERY.QUERY4;
+170        SET QUERY4_1-QUERY4_3;
+171        KEEP SITEID SUBJECTID VISIT LBCAT LBTEST QUERY;
+172        LABEL LBCAT="CRF表名称" LBTEST="变量标签" QUERY="问题描述";
+173        RUN;
+NOTE: DATA QUERY.QUERY4
+
+
+NOTE: There were 1 observations read from the data set WORK.QUERY4_1.
+NOTE: There were 1 observations read from the data set WORK.QUERY4_2.
+NOTE: There were 1 observations read from the data set WORK.QUERY4_3.
+NOTE: The data set QUERY.QUERY4 has 3 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+174
+175        PROC DATASETS LIB=WORK;
+176        DELETE QUERY4_1-QUERY4_3 LB1;
+177        QUIT;
+NOTE: PROC DATASETS library=WORK
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_7fdfd0c9cba349fc87ec372891539db2/work/8e2bb99b-cc68-451e-9ca7-4514c1cec03b
+
+       #    Name                             Member Type
+       ----------------------------------------------------
+       1    LB1                              DATA
+       2    LB_CLEAN                         DATA
+       3    QUERY4_1                         DATA
+       4    QUERY4_2                         DATA
+       5    QUERY4_3                         DATA
+
+NOTE: Deleting WORK.QUERY4_1 (memtype=DATA).
+NOTE: Deleting WORK.QUERY4_2 (memtype=DATA).
+NOTE: Deleting WORK.QUERY4_3 (memtype=DATA).
+NOTE: Deleting WORK.LB1 (memtype=DATA).
+178
+179        *****质疑4*****;
+180
+181        /* ---- added for this bundle: show the generated queries ---- */
+182        PROC PRINT DATA=QUERY.QUERY1; RUN;
+NOTE: PROC PRINT data=QUERY.QUERY1
+
+NOTE: PROC PRINT completed: 3 observations printed, 6 variables
+
+NOTE: There were 3 observations read from the data set QUERY.QUERY1.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+183        PROC PRINT DATA=QUERY.QUERY2; RUN;
+NOTE: PROC PRINT data=QUERY.QUERY2
+
+NOTE: PROC PRINT completed: 1 observations printed, 6 variables
+
+NOTE: There were 1 observations read from the data set QUERY.QUERY2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+184        PROC PRINT DATA=QUERY.QUERY4; RUN;
+NOTE: PROC PRINT data=QUERY.QUERY4
+
+NOTE: PROC PRINT completed: 3 observations printed, 6 variables
+
+NOTE: There were 3 observations read from the data set QUERY.QUERY4.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

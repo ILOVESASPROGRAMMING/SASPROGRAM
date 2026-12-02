@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_lb_long",
+  "source_file": "LB处理_JIAYI_SQL.sas",
+  "source_blob_sha": "52e93fa18a5c827037f004fac07450903bab5274",
+  "source_commit": "9208137e8f2938420435d26ac49ca540f5a8eec0",
+  "notes": "%lb macro (wide-to-long lab reshaping) run for three tests against a mock RAWDATA.LB1; libname rewritten to \".\", mock data in autoexec, three calls kept from the file, SET LB1-LB3 and PROC PRINT added."
+}
