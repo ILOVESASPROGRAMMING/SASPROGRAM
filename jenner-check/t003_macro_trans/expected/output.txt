@@ -1,0 +1,8 @@
+                                                   The Jenner System             06:14 Wednesday, December 2, 2026     1
+
+                        Obs    siteid    subjectid    lbtest    LBORNRLO    LBORNRHI    LBORRES
+
+                         1        1        S001       谷丙转氨酶          7          40         80
+                         2        1        S002       血肌酐           44         133         50
+                         3        2        S003       血红蛋白         120         160        100
+

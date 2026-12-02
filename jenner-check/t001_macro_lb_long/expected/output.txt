@@ -1,0 +1,20 @@
+                                                   The Jenner System             06:14 Wednesday, December 2, 2026     1
+
+                                                     Item
+                                                     Group
+                                                    Repeat
+    Obs   siteid   subjectid   Studyevent   VISIT     Key    LBCAT   LBTEST   LBORRESU   LBORRES   LBNRIND   LBCLSIG
+
+      1      1       S001          V1         1        1      血常规     红细胞     10^12/L     4.5         正常        否
+      2      1       S001          V3         3        1      血常规     红细胞     10^12/L     3.1         异常        是
+      3      2       S002          V1         1        1      血常规     红细胞     10^12/L     5.0         正常        否
+      4      2       S002          V3         3        1      血常规     红细胞     10^12/L     4.8         正常        否
+      5      1       S001          V1         1        1      血常规     血红蛋白    g/L         135         正常        否
+      6      1       S001          V3         3        1      血常规     血红蛋白    g/L         98          异常        是
+      7      2       S002          V1         1        1      血常规     血红蛋白    g/L         150         正常        否
+      8      2       S002          V3         3        1      血常规     血红蛋白    g/L         142         正常        否
+      9      1       S001          V1         1        1      血常规     白细胞     10^9/L      6.1         正常        否
+     10      1       S001          V3         3        1      血常规     白细胞     10^9/L      11.8        异常        否
+     11      2       S002          V1         1        1      血常规     白细胞     10^9/L      5.5         正常        否
+     12      2       S002          V3         3        1      血常规     白细胞     10^9/L      7.0         正常        否
+

@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-02T06:14:15.881639Z",
+  "_captured_run_id": "r_5dd5772fa472493780e491f1b0f6e2d7",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set RAWDATA.LB1 has 4 observations and 17 variables.",
+    "NOTE: The data set WORK.LB1 has 4 observations and 11 variables.",
+    "NOTE: The data set WORK.LB2 has 4 observations and 11 variables.",
+    "NOTE: The data set WORK.LB3 has 4 observations and 11 variables."
+  ],
+  "log_does_not_contain": [
+    "[JENNER-ERROR",
+    "ERROR:"
+  ],
+  "diagnostics": {
+    "parse_warnings": []
+  }
+}

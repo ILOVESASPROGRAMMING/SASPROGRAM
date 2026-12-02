@@ -1,0 +1,22 @@
+                                                   The Jenner System             06:14 Wednesday, December 2, 2026     1
+
+          Obs    siteid    subjectid    visit    lbcat    lbtest    QUERY
+
+           1        2        S003         1       血常规      血红蛋白     检测值（100不在正常值范围（120-160）内，但“是否异常”为“正常”，请核实。
+           2        1        S002         1       肾功能      血肌酐      检测值（50在正常值范围（44-133）内，但“是否异常”为“异常”，请核实。
+           3        2        S003         3       血常规      血红蛋白     检测值（140在正常值范围（120-160）内，但“是否异常”为“异常”，请核实。
+
+                                                   The Jenner System             06:14 Wednesday, December 2, 2026     2
+
+          Obs    siteid    subjectid    visit    lbcat    lbtest    query
+
+           1        1        S001         1       肝功能     谷丙转氨酶     访视1检测值80临床意义为“是”，但访视6结果150异常加重，“临床意义”为“否”
+
+                                                   The Jenner System             06:14 Wednesday, December 2, 2026     3
+
+  Obs  siteid  subjectid  visit  lbcat  lbtest  query
+
+   1      1      S002       1     肾功能    血肌酐    血肌酐                           访视1检测值正常或异常无临床意义，但访视3异常有临床意义，请核实是否需要报AE。
+   2      2      S003       1     血常规    血红蛋白   血红蛋白                          访视1检测值正常或异常无临床意义，但访视6异常有临床意义，请核实是否需要报AE。
+   3      2      S003       3     血常规    血红蛋白   血红蛋白                          访视3检测值正常或异常无临床意义，但访视6异常有临床意义，请核实是否需要报AE。
+

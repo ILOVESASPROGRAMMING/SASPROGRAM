@@ -1,0 +1,64 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          /* mock LB_CLEAN with the limit and result columns still stored as text */
+3          data lb_clean;
+4            length siteid 8 subjectid $8 lbtest $20 lborres lbornrlo lbornrhi $10;
+5            input siteid subjectid $ lbtest $ lborres $ lbornrlo $ lbornrhi $;
+6            datalines;
+10         ;
+11         run;
+NOTE: DATA WORK.LB_CLEAN
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set WORK.LB_CLEAN has 3 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+12
+13         %MACRO TRANS(DATA=,VAR=); *字符型转数值型;
+14         DATA &DATA.;
+15         SET &DATA.;
+16         NEW_&VAR.=INPUT(&VAR.,BEST.);
+17         DROP &VAR.;
+18         RENAME NEW_&VAR.= &VAR.;
+19         RUN;
+20         %MEND;
+21
+22         %TRANS(data=LB_CLEAN,var=LBORNRLO);
+NOTE: DATA WORK.LB_CLEAN
+
+
+NOTE: There were 3 observations read from the data set WORK.LB_CLEAN.
+NOTE: The data set WORK.LB_CLEAN has 3 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+23         %TRANS(data=LB_CLEAN,var=LBORNRHI);
+NOTE: DATA WORK.LB_CLEAN
+
+
+NOTE: There were 3 observations read from the data set WORK.LB_CLEAN.
+NOTE: The data set WORK.LB_CLEAN has 3 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+24         %TRANS(data=LB_CLEAN,var=LBORRES);
+NOTE: DATA WORK.LB_CLEAN
+
+
+NOTE: There were 3 observations read from the data set WORK.LB_CLEAN.
+NOTE: The data set WORK.LB_CLEAN has 3 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+25
+26         PROC PRINT DATA=LB_CLEAN; RUN;
+NOTE: PROC PRINT data=WORK.LB_CLEAN
+
+NOTE: PROC PRINT completed: 3 observations printed, 6 variables
+
+NOTE: There were 3 observations read from the data set WORK.LB_CLEAN.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

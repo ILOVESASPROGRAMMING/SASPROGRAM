@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-02T06:14:15.882486Z",
+  "_captured_run_id": "r_7fdfd0c9cba349fc87ec372891539db2",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.LB_CLEAN has 9 observations and 10 variables.",
+    "NOTE: The data set WORK.LB1 has 9 observations and 11 variables.",
+    "NOTE: The data set QUERY.QUERY1 has 3 observations and 6 variables.",
+    "NOTE: The data set WORK.LB1 has 9 observations and 11 variables."
+  ],
+  "log_does_not_contain": [
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": []
+  }
+}
